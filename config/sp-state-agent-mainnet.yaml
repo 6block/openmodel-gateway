@@ -16,6 +16,10 @@ mode: prod
 
 gateway:
   port: 3000
+  # Cross-origin browser access to the /v1/ API (Allow-Origin *, Bearer auth, no
+  # cookies). Lets third-party web pages call the API with each visitor's own key.
+  cors:
+    enabled: true
   web_ui:
     enabled: true
     # Same-origin base the web app uses for receipt links and read-only queries.

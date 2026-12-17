@@ -149,6 +149,15 @@ The web chat UI is **off by default**. To serve it on the API port, add to the
     public_query_url: "https://<public host>"   # where browsers reach the receipt-proof queries
 ```
 
+Browser access from other origins is **off by default**. To let web pages on
+any origin call the `/v1/` API directly (each visitor using their own key), add
+to the `gateway:` block:
+
+```yaml
+  cors:
+    enabled: true
+```
+
 Settlement is **off by default**. To enable it, set `settlement.enabled: true`
 plus `contract_address`, `rpc_urls`, `sp_address_map` (miner → payout address)
 in the config, and provide `OPERATOR_PRIVATE_KEY`. Details and every endpoint:
@@ -275,7 +284,11 @@ docker build -t openmodel-sp-gateway:latest .
 
 ## Versions
 
-- **v2.2.0** (this release): multimodal inference — vision chat, image
+- **v2.2.1** (this release): cross-origin browser access to the `/v1/` API
+  (`gateway.cors.enabled`; receipt, request-id and Retry-After headers exposed
+  to pages); chat requests that ask for tool calling are refused with 400
+  naming the parameter.
+- v2.2.0: multimodal inference — vision chat, image
   generation (`/v1/images/generations`), speech recognition
   (`/v1/audio/transcriptions`, `/v1/audio/translations`) and speech synthesis
   (`/v1/audio/speech`), compatible with the OpenAI SDK's defaults; multimodal

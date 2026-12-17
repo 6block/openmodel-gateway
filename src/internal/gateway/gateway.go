@@ -98,6 +98,8 @@ type Gateway struct {
 	auditor            *auditor             // probe auditor; nil until StartAuditor (worker self-view reads it)
 	muxOnce            sync.Once
 	muxCached          *http.ServeMux
+	handlerCached      http.Handler // muxCached behind the CORS wrapper (gateway.cors)
+	corsEnabled        bool         // gateway.cors.enabled: browser calls from any origin
 	streamMaxResumes   int          // B2: per-request continuation budget
 	spReg              *spRegistrar // SP self-registration (miner-signed admission); nil = disabled, routes 404
 	logger             *slog.Logger
@@ -260,6 +262,7 @@ func New(registry *worker.Registry, cfg config.GatewayConfig, logger *slog.Logge
 		maxResponseBytes: cfg.MaxResponseBytes,
 		streamResume:     cfg.StreamResume,
 		webUI:            cfg.WebUI,
+		corsEnabled:      cfg.CORS.Enabled,
 		regIPLimiter:     newIPLimiter(float64(orDefault(cfg.RegisterRatePerMin, 10))),
 		maxKeysPerWallet: cfg.MaxKeysPerWallet,
 		usage:            newUsageRing(512),
@@ -317,8 +320,11 @@ func (g *Gateway) InFlight() int64 { return g.inFlight.Load() }
 // after the servers are constructed — appear on all of them. ServeMux.Handle is
 // internally locked, so post-listen registration is safe.
 func (g *Gateway) Handler() http.Handler {
-	g.muxOnce.Do(func() { g.muxCached = g.buildMux() })
-	return g.muxCached
+	g.muxOnce.Do(func() {
+		g.muxCached = g.buildMux()
+		g.handlerCached = withCORS(g.corsEnabled, g.muxCached)
+	})
+	return g.handlerCached
 }
 
 func (g *Gateway) buildMux() *http.ServeMux {
@@ -500,6 +506,15 @@ func (g *Gateway) handleProxy(w http.ResponseWriter, r *http.Request) {
 	if hasTopLevelKey(body, "om_continuation") {
 		metrics.GatewayRequestsTotal.WithLabelValues("400", "none").Inc()
 		jsonError(w, "om_continuation is a reserved internal field", http.StatusBadRequest)
+		return
+	}
+	// Tool calling is not supported. A request that asks for it is refused instead of
+	// served as plain chat, so a client never mistakes a text answer for "the model
+	// chose not to call a tool". Empty lists and an explicit "none" ask for nothing
+	// and pass (some frameworks always send them).
+	if p := toolRequestParam(body); p != "" {
+		metrics.GatewayRequestsTotal.WithLabelValues("400", "none").Inc()
+		jsonErrorParam(w, "tool calling is not supported; remove '"+p+"' from the request", p, http.StatusBadRequest)
 		return
 	}
 	sessKey := sessionKeyOf(keyInfo.Name, r.Header.Get("X-Session-Id"), body)
@@ -1974,6 +1989,28 @@ func hasTopLevelKey(body []byte, key string) bool {
 	return ok
 }
 
+// toolRequestParam names the first parameter in body that requests tool calling
+// ("tools", "functions", "tool_choice", "function_call"), or "" when none does.
+// An empty array, null, or a choice of "none" requests nothing and is ignored.
+func toolRequestParam(body []byte) string {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(body, &m) != nil {
+		return ""
+	}
+	for _, k := range []string{"tools", "functions", "tool_choice", "function_call"} {
+		raw, ok := m[k]
+		if !ok {
+			continue
+		}
+		v := strings.TrimSpace(string(raw))
+		if v == "null" || v == "[]" || v == `"none"` {
+			continue
+		}
+		return k
+	}
+	return ""
+}
+
 // foldMaxCompletionTokens copies max_completion_tokens into max_tokens when the client
 // sent only the former. An explicit max_tokens always wins.
 func foldMaxCompletionTokens(body []byte) []byte {
@@ -2637,6 +2674,20 @@ func jsonError(w http.ResponseWriter, message string, status int) {
 		"error": map[string]string{
 			"message": message,
 			"type":    "gateway_error",
+		},
+	})
+}
+
+// jsonErrorParam is jsonError with OpenAI's "param" field, naming the request
+// parameter at fault so SDKs surface it (BadRequestError.param).
+func jsonErrorParam(w http.ResponseWriter, message, param string, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"error": map[string]string{
+			"message": message,
+			"type":    "invalid_request_error",
+			"param":   param,
 		},
 	})
 }

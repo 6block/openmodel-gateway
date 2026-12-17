@@ -2,6 +2,10 @@ mode: prod
 
 gateway:
   port: 3000
+  # Cross-origin browser access to the /v1/ API (Allow-Origin *, Bearer auth, no
+  # cookies). Lets third-party web pages call the API with each visitor's own key.
+  cors:
+    enabled: false
   client_token: ${CLIENT_TOKEN}         # Single token (backward compat); or use api_keys below
   # api_keys:                           # Multi-key support (takes precedence over client_token)
   #   - key: "sk-user1-xxx"

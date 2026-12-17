@@ -169,6 +169,10 @@ type GatewayConfig struct {
 	// gateway port (same origin as the API, so no CORS surface). Off by default.
 	WebUI WebUIConfig `yaml:"web_ui"`
 
+	// CORS lets web pages on other origins call the /v1/ API from the browser.
+	// Off by default; see gateway/cors.go for the exact policy.
+	CORS CORSConfig `yaml:"cors"`
+
 	// Key-store v2 (self-service key management).
 	MaxKeysPerWallet   int `yaml:"max_keys_per_wallet"`   // cap per wallet; 0 = default 10
 	RegisterRatePerMin int `yaml:"register_rate_per_min"` // per-IP limit on /v1/register + /v1/keys; 0 = default 10
@@ -178,6 +182,11 @@ type GatewayConfig struct {
 	// gateway sits behind a domain front, or every user arriving through it
 	// shares the proxy's single rate-limit bucket.
 	TrustedProxies []string `yaml:"trusted_proxies"`
+}
+
+// CORSConfig controls cross-origin browser access to the /v1/ API.
+type CORSConfig struct {
+	Enabled bool `yaml:"enabled"`
 }
 
 // WebUIConfig controls the embedded browser app (M4.1 user terminal).

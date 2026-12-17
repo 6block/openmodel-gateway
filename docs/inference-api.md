@@ -535,7 +535,7 @@ a receipt entered an on-chain settlement is described in settlement-api.md
 | `presence_penalty` / `frequency_penalty` | Yes | -2.0 - 2.0 |
 | `response_format` | Yes | `{"type": "json_object"}` constrains the answer to a JSON object; `{"type": "json_schema", "json_schema": {"name": …, "schema": {…}}}` to an object matching the schema. Output is compact JSON |
 | `messages[].role` | Yes | `system`, `developer` (treated as `system`), `user`, `assistant` |
-| `tools` / `functions` | **No** | Silently ignored |
+| `tools` / `functions` / `tool_choice` / `function_call` | **No** | Tool calling is not supported: a request that asks for it returns 400 (see Error Handling). An empty `tools` list, `null`, or `tool_choice: "none"` asks for nothing and is accepted |
 
 ---
 
@@ -753,6 +753,29 @@ curl http://<host>:3000/v1/chat/completions \
   -d '{"model":"Qwen/Qwen3-4B-Instruct-2507","messages":[{"role":"user","content":"Hi"}],"max_tokens":50}'
 ```
 
+### Calling from a browser
+
+The hosted gateway accepts cross-origin requests on every `/v1/` endpoint, so a
+web page on any origin can call the API with `fetch` or the official `openai`
+npm package (`dangerouslyAllowBrowser: true`). Responses expose
+`X-OM-Receipt`, `X-Request-ID`, `X-Session-Key` and `Retry-After` to the page,
+so it can verify receipts and honour retry hints. Credentials mode is not used:
+the API key travels only in the `Authorization` header.
+
+Which key a page may hold:
+
+- **The visitor's own key** — the visitor connects their wallet in the page,
+  signs the registration message (`GET /v1/register/message`, then
+  `POST /v1/register`), and the page keeps the returned key for that visitor.
+  Usage is billed to the visitor's own deposit. This is how the hosted web chat
+  works.
+- **Never your own key.** Anything a page contains is readable by every
+  visitor. If your application pays for its users, keep the key on your server
+  and forward requests from there.
+
+A self-hosted gateway turns this on with `gateway.cors.enabled: true` (off by
+default).
+
 ### JavaScript (fetch)
 
 ```javascript
@@ -892,6 +915,17 @@ data: {"error": {"message": "Engine paused during generation — request aborted
 With `stream_resume` off (the default) it is always the legacy behavior. Separately, when a
 client **abandons** a stream, it is billed for the tokens delivered before the disconnect
 (see the billing rules in settlement-api.md).
+
+### Tool calling not supported (400)
+
+A chat request carrying `tools`, `functions`, `tool_choice` or `function_call`
+is refused before routing, is not billed, and names the parameter:
+
+```json
+{"error":{"message":"tool calling is not supported; remove 'tools' from the request","param":"tools","type":"invalid_request_error"}}
+```
+
+The OpenAI SDKs raise this as `BadRequestError` with `.param` set.
 
 ### Model required (400)
 
