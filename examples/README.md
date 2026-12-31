@@ -1,23 +1,31 @@
 # OpenModel multimodal examples
 
 Four small programs that use OpenModel's text, vision, image-generation, speech
-recognition and speech synthesis models through the official OpenAI Python SDK. Each one
-runs as written, picks its models from `GET /v1/models`, and prints what every request
-cost, priced from `GET /v1/catalog`.
+recognition and speech synthesis models through the official OpenAI SDK, in
+**Python** ([`python/`](python/)) and **TypeScript** ([`typescript/`](typescript/)).
+Each one runs as written, picks its models from `GET /v1/models`, and prints what
+every request cost, priced from `GET /v1/catalog`. The two versions make the same
+requests and print the same table; pick the language you work in.
 
 | Example | What it does | Models | Billing units |
 |---|---|---|---|
-| [`voice_assistant.py`](voice_assistant.py) | spoken question → transcription → answer → spoken answer | asr, text, tts | audio seconds, tokens, characters |
-| [`look_edit_check.py`](look_edit_check.py) | describe a picture → write a prompt for a changed version → render it → check the result | vision, text, image | tokens, images |
-| [`picture_book.py`](picture_book.py) | write a short story → one illustration and one narration per page → `book/index.html` | text, image, tts | tokens, images, characters |
-| [`verify_billing.py`](verify_billing.py) | check every receipt's signature and asset hash against the bytes received, then the on-chain proof | image, asr, tts | images, audio seconds, characters |
+| [`voice_assistant.py`](python/voice_assistant.py) | spoken question → transcription → answer → spoken answer | asr, text, tts | audio seconds, tokens, characters |
+| [`look_edit_check.py`](python/look_edit_check.py) | describe a picture → write a prompt for a changed version → render it → check the result | vision, text, image | tokens, images |
+| [`picture_book.py`](python/picture_book.py) | write a short story → one illustration and one narration per page → `book/index.html` | text, image, tts | tokens, images, characters |
+| [`verify_billing.py`](python/verify_billing.py) | check every receipt's signature and asset hash against the bytes received, then the on-chain proof | image, asr, tts | images, audio seconds, characters |
 
 ## Setup
 
 ```bash
-pip install openai cryptography
 export OPENMODEL_API_KEY=sk-om-YOURKEY
 export OPENMODEL_BASE_URL=https://openmodel.filfox.info/v1   # the default; set it for another gateway
+
+# Python
+pip install openai cryptography
+cd python
+
+# TypeScript
+cd typescript && npm install
 ```
 
 An API key comes from the gateway's registration (`POST /v1/register`, or the web chat's
@@ -26,12 +34,13 @@ gateway README. To use a particular model instead of the first one of its kind, 
 `OPENMODEL_TEXT_MODEL`, `OPENMODEL_VISION_MODEL`, `OPENMODEL_IMAGE_MODEL`,
 `OPENMODEL_ASR_MODEL` or `OPENMODEL_TTS_MODEL` to an id from `GET /v1/models`.
 
-`openmodel_common.py` holds the shared helpers (client, model choice, receipt decoding,
-cost table); the examples import it, so run them from this folder.
+`python/openmodel_common.py` (and `typescript/openmodel.ts`) hold the shared helpers (client, model choice, receipt decoding,
+cost table); the examples import it, so run each language's examples from its own folder.
 
 ## Voice assistant
 
 ```bash
+# Python:  python3 voice_assistant.py   ·   TypeScript:  npx tsx voice_assistant.ts
 python3 voice_assistant.py --say "How do Filecoin storage providers earn rewards?"
 ```
 
@@ -54,6 +63,16 @@ Spoken answer: /home/you/examples/answer.mp3  (3.4 s end to end)
   total                                    $0.001138
 ```
 
+The TypeScript version, run against the same gateway a moment later:
+
+```
+  synthesize question        47 character  $0.000150  req-f372fff0c800aeb9
+  transcribe               4 audio_second  $0.000024  req-35a28e8e828a182c
+  answer                        31+62 tok  $0.000015  req-a665fd8e59370492
+  speak answer              328 character  $0.001050  req-3bcb36d8bc28a901
+  total                                    $0.001239
+```
+
 `--context` is passed to the recognizer as the transcription `prompt`: a sentence in the
 style and vocabulary of the expected speech. It is what makes names like "Filecoin" come
 out spelled correctly; without it a small speech model may hear a similar common word.
@@ -61,7 +80,9 @@ out spelled correctly; without it a small speech model may hear a similar common
 ## Look, edit, check
 
 ```bash
+npx tsx look_edit_check.ts   # TypeScript
 python3 look_edit_check.py --generate "a red bicycle leaning on a brick wall" "in winter, covered in snow"
+npx tsx look_edit_check.ts   # TypeScript
 python3 look_edit_check.py photo.jpg "as a watercolor painting at sunset"
 ```
 
@@ -90,6 +111,7 @@ two vision steps cost more than the text step.
 ## Narrated picture book
 
 ```bash
+npx tsx picture_book.ts   # TypeScript
 python3 picture_book.py "a lighthouse keeper who befriends a seal" --pages 2
 ```
 
@@ -111,6 +133,7 @@ The Keeper and the Seal  (2 pages, style: soft watercolor, warm light)
 ## Verifiable billing
 
 ```bash
+npx tsx verify_billing.ts   # TypeScript
 python3 verify_billing.py
 ```
 
@@ -136,6 +159,7 @@ with `verify-receipt.py` from the
 [openmodel-contracts](https://github.com/6block/openmodel-contracts) repository:
 
 ```bash
+npx tsx verify_billing.ts   # TypeScript
 python3 verify_billing.py --wait --verifier ../openmodel-contracts/verify-receipt.py \
     --proof-base https://openmodel.filfox.info --rpc https://rpc.ankr.com/filecoin \
     --contract 0x29b994f63D91e447945a1cDeA2776167B7415c26

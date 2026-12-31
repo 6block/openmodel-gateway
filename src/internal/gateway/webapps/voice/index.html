@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice: a talking assistant on OpenModel</title>
+<link rel="icon" href="../apps/shared/icon.svg">
+<link rel="stylesheet" href="../apps/shared/app.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../apps/">OpenModel apps</a>
+  <nav><a href="../studio/">Studio</a><a href="../voice/" aria-current="page">Voice</a></nav>
+</header>
+<main>
+  <section class="card">
+    <h1>Talk to an assistant</h1>
+    <p class="lead">Ask a question out loud and hear the answer. It remembers the conversation until you start a new one.</p>
+    <div id="account"></div>
+  </section>
+  <section id="talk" class="card" hidden>
+    <div id="log" class="chat" aria-live="polite"></div>
+    <div class="row">
+      <button id="btn-mic" class="primary mic" aria-pressed="false">Start talking</button>
+      <label>Voice <select id="voice">
+        <option value="af_heart">Heart (US)</option>
+        <option value="am_michael">Michael (US)</option>
+        <option value="bf_emma">Emma (UK)</option>
+      </select></label>
+      <button id="btn-new" class="link" hidden>New conversation</button>
+    </div>
+    <form id="type" class="row">
+      <input id="text" class="grow" placeholder="Or type a question" maxlength="1000" aria-label="Type a question">
+      <button>Ask</button>
+    </form>
+    <p id="status" class="status" role="status"></p>
+  </section>
+  <section id="total"></section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

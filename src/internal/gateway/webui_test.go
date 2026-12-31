@@ -38,10 +38,17 @@ func TestWebUIDisabledByDefault(t *testing.T) {
 	if rec := getPath(g, "/"); rec.Code != http.StatusNotFound {
 		t.Fatalf("disabled: / = %d, want 404", rec.Code)
 	}
-	// /v1/webconfig must fall into the /v1/ catch-all, not exist implicitly.
-	if rec := getPath(g, "/v1/webconfig"); rec.Code == http.StatusOK {
-		t.Fatal("disabled: /v1/webconfig should not be served")
+	// The parameters third-party pages need for a deposit do not depend on the UI.
+	if rec := getPath(webuiOff(t), "/v1/webconfig"); rec.Code != http.StatusOK ||
+		!strings.Contains(rec.Body.String(), "contract_address") {
+		t.Fatalf("disabled: /v1/webconfig = %d %s, want the chain parameters", rec.Code, rec.Body.String())
 	}
+}
+
+func webuiOff(t *testing.T) *Gateway {
+	g := webuiTestGateway(t)
+	g.webUI = config.WebUIConfig{}
+	return g
 }
 
 func TestWebUIServesApp(t *testing.T) {

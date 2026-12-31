@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio: illustrated stories on OpenModel</title>
+<link rel="icon" href="../apps/shared/icon.svg">
+<link rel="stylesheet" href="../apps/shared/app.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="../apps/">OpenModel apps</a>
+  <nav><a href="../studio/" aria-current="page">Studio</a><a href="../voice/">Voice</a></nav>
+</header>
+<main>
+  <section class="card">
+    <h1>Write an illustrated story</h1>
+    <p class="lead">Give a theme. Studio writes the story, draws every page and reads it aloud.</p>
+    <div id="account"></div>
+  </section>
+  <section id="compose" class="card" hidden>
+    <label class="field">Theme
+      <input id="theme" value="a lighthouse keeper who befriends a seal" maxlength="200">
+    </label>
+    <div class="row">
+      <label>Pages <select id="pages"><option>2</option><option selected>3</option><option>4</option></select></label>
+      <button id="btn-go" class="primary">Write the story</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </section>
+  <section id="book" hidden>
+    <h2 id="book-title"></h2>
+    <p id="book-style" class="muted"></p>
+    <div id="pages-out"></div>
+  </section>
+  <section id="total"></section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

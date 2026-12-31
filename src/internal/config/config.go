@@ -173,6 +173,10 @@ type GatewayConfig struct {
 	// Off by default; see gateway/cors.go for the exact policy.
 	CORS CORSConfig `yaml:"cors"`
 
+	// AppsEnabled serves the demo applications (/studio, /voice) on this
+	// gateway's port. Off by default; see gateway/apps.go.
+	AppsEnabled bool `yaml:"apps_enabled"`
+
 	// Key-store v2 (self-service key management).
 	MaxKeysPerWallet   int `yaml:"max_keys_per_wallet"`   // cap per wallet; 0 = default 10
 	RegisterRatePerMin int `yaml:"register_rate_per_min"` // per-IP limit on /v1/register + /v1/keys; 0 = default 10

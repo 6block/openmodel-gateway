@@ -33,13 +33,18 @@ def client() -> OpenAI:
     return OpenAI(base_url=BASE_URL, api_key=key, max_retries=4, timeout=600)
 
 
+def modality_of(m) -> str | None:
+    """The model's modality whether the SDK keeps unknown fields in model_extra or as attributes."""
+    return (getattr(m, "model_extra", None) or {}).get("modality") or getattr(m, "modality", None)
+
+
 def pick_model(c: OpenAI, kind: str) -> str:
     """A model id of the given kind (modality), or the OPENMODEL_<KIND>_MODEL override."""
     override = os.environ.get(f"OPENMODEL_{kind.upper()}_MODEL")
     if override:
         return override
     for m in c.models.list().data:
-        if (m.model_extra or {}).get("modality") == kind:
+        if modality_of(m) == kind:
             return m.id
     sys.exit(f"No {kind} model is being served right now (GET /v1/models lists none).")
 

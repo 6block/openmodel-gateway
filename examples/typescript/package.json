@@ -1,0 +1,17 @@
+{
+  "name": "openmodel-examples",
+  "private": true,
+  "type": "module",
+  "description": "OpenModel TypeScript examples — official openai SDK against the OpenModel API",
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openai": "^6.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

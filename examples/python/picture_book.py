@@ -23,11 +23,11 @@ from openmodel_common import Bill, client, pick_model, receipt_of
 STORY_SCHEMA = {
     "type": "object",
     "properties": {
-        "title": {"type": "string"},
-        "style": {"type": "string"},
+        "title": {"type": "string", "maxLength": 80},
+        "style": {"type": "string", "maxLength": 120},
         "pages": {"type": "array", "items": {
             "type": "object",
-            "properties": {"text": {"type": "string"}, "picture": {"type": "string"}},
+            "properties": {"text": {"type": "string", "maxLength": 500}, "picture": {"type": "string", "maxLength": 300}},
             "required": ["text", "picture"]}},
     },
     "required": ["title", "style", "pages"],

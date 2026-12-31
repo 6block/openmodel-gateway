@@ -95,10 +95,14 @@ openmodel-gateway/
 ├── .env.example               # Environment variable template
 ├── config/                    # Gateway configuration samples
 ├── docs/
+│   ├── README.md              # Developer docs index: who you are → what to read
+│   ├── getting-started.md     # Zero to first billed call in ten minutes
+│   ├── integration-patterns.md  # Who holds the key and who pays: the two patterns
 │   ├── USER-GUIDE.md          # Full consumer reference: keys, funding, billing, refunds
-│   ├── getting-started.md     # Third-party developer guide: zero to first billed call
 │   ├── inference-api.md       # Inference API (chat, vision, images, audio, streaming, workers admin)
-│   └── settlement-api.md      # Registration, billing, settlement admin, receipts
+│   ├── settlement-api.md      # Registration, billing, settlement admin, receipts
+│   ├── errors-and-retries.md  # Which status codes to retry, with a working retry loop
+│   └── model-parameters.md    # Every field and cap, by model kind
 ├── examples/                  # Multimodal example programs (OpenAI Python SDK)
 ├── src/                       # Source code (Go module + Dockerfile + ops assets)
 └── release/                   # Staging area for image tarballs (uploaded to GitHub Releases)
@@ -260,6 +264,14 @@ contract's `SCHEMA_VERSION()` at startup for schemas 3 and 4.
 
 ## API documentation
 
+- [docs/README.md](docs/README.md) — start here: the index of every document
+  below, by who you are and what you are building.
+- [docs/integration-patterns.md](docs/integration-patterns.md) — each visitor
+  pays with their own wallet, or your server holds one key: which to choose.
+- [docs/errors-and-retries.md](docs/errors-and-retries.md) — retry 429, 502 and
+  503 with `Retry-After`; never the rest.
+- [docs/model-parameters.md](docs/model-parameters.md) — fields, caps and
+  billing unit for every model kind.
 - [docs/getting-started.md](docs/getting-started.md) — third-party developer
   guide: register, fund, first call, verify your bill.
 - [docs/USER-GUIDE.md](docs/USER-GUIDE.md) — the full consumer reference:
@@ -273,6 +285,11 @@ contract's `SCHEMA_VERSION()` at startup for schemas 3 and 4.
   `settlement-cli`, public query port
 - [examples/](examples/README.md) — multimodal example programs: voice
   assistant, look-edit-check, narrated picture book, billing verifier
+- [docs/README.md](docs/README.md) § Tutorials — seven step-by-step tutorials
+  (first call, TypeScript, in-app accounts, verifying charges, structured output, LangChain,
+  backend proxy), each built on the examples
+- [`apps/`](docs/apps.md) — the two demo apps served at `/studio/` and
+  `/voice/` (`apps_enabled`)
 
 ## Build from source
 
@@ -284,7 +301,13 @@ docker build -t openmodel-sp-gateway:latest .
 
 ## Versions
 
-- **v2.2.1** (this release): cross-origin browser access to the `/v1/` API
+- **v2.2.2** (this release): developer-docs index, integration, error-handling
+  and parameter references, seven tutorials, TypeScript examples, and two demo
+  apps (`apps_enabled`: `/studio/`, `/voice/`) that run the whole wallet, key
+  and deposit flow in the page and can be copied to any static host.
+  `/v1/webconfig` is always served; streaming responses carry `X-Request-ID`
+  once.
+- v2.2.1: cross-origin browser access to the `/v1/` API
   (`gateway.cors.enabled`; receipt, request-id and Retry-After headers exposed
   to pages); chat requests that ask for tool calling are refused with 400
   naming the parameter.

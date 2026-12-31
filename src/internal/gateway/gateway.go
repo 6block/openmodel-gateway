@@ -100,6 +100,7 @@ type Gateway struct {
 	muxCached          *http.ServeMux
 	handlerCached      http.Handler // muxCached behind the CORS wrapper (gateway.cors)
 	corsEnabled        bool         // gateway.cors.enabled: browser calls from any origin
+	appsEnabled        bool         // gateway.apps_enabled: /studio and /voice
 	streamMaxResumes   int          // B2: per-request continuation budget
 	spReg              *spRegistrar // SP self-registration (miner-signed admission); nil = disabled, routes 404
 	logger             *slog.Logger
@@ -263,6 +264,7 @@ func New(registry *worker.Registry, cfg config.GatewayConfig, logger *slog.Logge
 		streamResume:     cfg.StreamResume,
 		webUI:            cfg.WebUI,
 		corsEnabled:      cfg.CORS.Enabled,
+		appsEnabled:      cfg.AppsEnabled,
 		regIPLimiter:     newIPLimiter(float64(orDefault(cfg.RegisterRatePerMin, 10))),
 		maxKeysPerWallet: cfg.MaxKeysPerWallet,
 		usage:            newUsageRing(512),
@@ -350,6 +352,9 @@ func (g *Gateway) buildMux() *http.ServeMux {
 	// text must be fetchable even on deployments that turn the web UI off.
 	mux.HandleFunc("/v1/register/message", g.handleRegisterMessage)
 	mux.HandleFunc("/v1/me", g.handleMe)
+	// Always on: third-party pages need the chain, contract and token list to offer
+	// deposits, whether or not this gateway serves a UI of its own.
+	mux.HandleFunc("/v1/webconfig", g.handleWebConfig)
 	mux.HandleFunc("/v1/f4addr", g.handleF4Addr)
 	mux.HandleFunc("/v1/sp/challenge", g.handleSPChallenge)
 	mux.HandleFunc("/v1/sp/register", g.handleSPRegister)
@@ -358,6 +363,9 @@ func (g *Gateway) buildMux() *http.ServeMux {
 	mux.HandleFunc("/v1/", g.handleUnsupported)
 	if g.webUI.Enabled {
 		g.registerWebUI(mux)
+	}
+	if g.appsEnabled {
+		g.registerApps(mux)
 	}
 	return mux
 }
@@ -1012,7 +1020,9 @@ func (g *Gateway) handleStreaming(w http.ResponseWriter, r *http.Request, body [
 					// yet, so retry on another worker (and take this one out of routing).
 					return errWorkerEngineDown
 				}
-				resp.Header.Set("X-Request-ID", requestID)
+				// Already set on the client response; ReverseProxy ADDS upstream headers,
+				// so leaving it here would send the id twice ("req-x, req-x" to a browser).
+				resp.Header.Del("X-Request-ID")
 				resp.Header.Del("Content-Length")
 				if resp.StatusCode >= 400 {
 					// A refusal (e.g. image input to a text model) is a plain JSON error,

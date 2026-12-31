@@ -6,6 +6,8 @@ gateway:
   # cookies). Lets third-party web pages call the API with each visitor's own key.
   cors:
     enabled: false
+  # Demo apps served at /apps/, /studio/, /voice/ on the API port.
+  apps_enabled: false
   client_token: ${CLIENT_TOKEN}         # Single token (backward compat); or use api_keys below
   # api_keys:                           # Multi-key support (takes precedence over client_token)
   #   - key: "sk-user1-xxx"

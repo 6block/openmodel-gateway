@@ -119,7 +119,7 @@ def main():
             p = subprocess.run(cmd, capture_output=True, text=True)
             if p.returncode == 3 and "PENDING" in p.stdout:
                 continue
-            print(p.stdout.rstrip())
+            print((p.stdout + ("" if p.returncode == 0 else p.stderr)).rstrip())
             ok = ok and p.returncode == 0
             pending.discard(rid)
         if pending:

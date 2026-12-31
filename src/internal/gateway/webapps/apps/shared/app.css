@@ -1,0 +1,51 @@
+/* Shared look for the demo apps: one column, light and dark. */
+:root { --fg:#1b1f24; --muted:#66707a; --line:#e3e7ea; --accent:#0a6cff; --bg:#fafbfc; --card:#fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg:#e8eaed; --muted:#98a1ab; --line:#2b3238; --accent:#5a9bff; --bg:#14171a; --card:#1c2024; }
+}
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); }
+header { display:flex; align-items:center; gap:12px; padding:14px 24px; border-bottom:1px solid var(--line); }
+header .brand { font-weight:600; color:inherit; text-decoration:none; }
+header .tag { color:var(--muted); }
+header nav { margin-left:auto; display:flex; gap:16px; } header nav a { color:var(--accent); text-decoration:none; } header nav a[aria-current] { color:var(--fg); font-weight:600; }
+main { max-width:820px; margin:0 auto; padding:24px; display:grid; gap:18px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+h1 { font-size:22px; margin:0 0 6px; } h2 { margin:0 0 4px; } h3 { font-size:14px; margin:16px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.lead { margin:0 0 14px; color:var(--muted); }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0; }
+.cols { display:grid; gap:18px; grid-template-columns:1fr 1fr; }
+@media (max-width:860px) { .cols { grid-template-columns:1fr; } }
+button { font:inherit; padding:7px 14px; border-radius:7px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button:disabled { opacity:.5; cursor:default; }
+input, select, textarea { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg); }
+textarea { width:100%; resize:vertical; }
+.field { display:block; margin:10px 0; } .field > input, .field > select, .field > textarea { display:block; width:100%; margin-top:4px; }
+.muted { color:var(--muted); } .small { font-size:13px; }
+.status { min-height:1.4em; margin:6px 0 0; color:var(--muted); }
+.hint { margin:10px 0 0; font-size:13px; color:var(--muted); } a { color:var(--accent); }
+.code { white-space:pre-wrap; word-break:break-word; font:12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; max-height:340px; overflow:auto; }
+.err { color:#c62828; }
+figure { margin:0 0 22px; } figure img, figure .pic { width:100%; border-radius:10px; display:block; background:var(--line); }
+figure .pic { min-height:260px; display:grid; place-items:center; color:var(--muted); }
+figcaption { margin-top:8px; }
+table.cost { width:100%; border-collapse:collapse; font-size:13px; } table.cost td { padding:3px 6px; border-bottom:1px solid var(--line); }
+table.cost tr.sum td { font-weight:600; } table.cost code { font-size:12px; }
+.total { margin:18px 0; }
+figure audio { width:100%; margin-top:8px; }
+[hidden] { display:none !important; }
+main > * { min-width:0; }
+.grow { flex:1; min-width:0; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+button.link { border:0; background:none; padding:0; color:var(--accent); } button.link:hover { text-decoration:underline; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+.fund { margin:8px 0; } .keys { list-style:none; margin:8px 0; padding:0; } .keys li { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid var(--line); }
+.tile { color:inherit; text-decoration:none; } .tile:hover { border-color:var(--accent); } .tile p { margin:0; color:var(--muted); }
+.chat { display:grid; gap:10px; } .msg { max-width:85%; padding:9px 13px; border-radius:12px; border:1px solid var(--line); overflow-wrap:anywhere; }
+.msg.user { justify-self:end; background:var(--bg); } .msg.assistant { justify-self:start; } .msg audio { display:block; margin-top:8px; width:min(320px,100%); }
+.mic[aria-pressed="true"] { background:#c62828; border-color:#c62828; }
+.scroll { overflow-x:auto; } table.cost td { white-space:nowrap; }
+dialog { max-width:560px; width:calc(100% - 32px); border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--fg); padding:20px; } dialog::backdrop { background:rgb(0 0 0 / .4); }
+dialog dt { color:var(--muted); font-size:13px; } dialog dd { margin:0 0 8px; } dialog code { overflow-wrap:anywhere; }

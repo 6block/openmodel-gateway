@@ -18,7 +18,6 @@ import (
 //
 //   GET /                      → index.html (when web_ui.enabled)
 //   GET /app.js, /style.css    → embedded static assets
-//   GET /v1/webconfig          → chain/contract parameters the app needs (public)
 //   GET /v1/register/message   → the EXACT registration text to sign (public)
 //
 // /v1/register/message exists so the message format has ONE source of truth: the
@@ -59,7 +58,7 @@ var faucetURLs = map[int64]string{
 
 // RegisterWebUI mounts the app routes onto the gateway mux. Called from Handler()
 // only when web_ui.enabled — with the section absent the mux behaves exactly as
-// before (no "/" route, /v1/webconfig falls into handleUnsupported).
+// before (no "/" route).
 func (g *Gateway) registerWebUI(mux *http.ServeMux) {
 	sub, err := fs.Sub(webuiFS, "webui")
 	if err != nil { // embed layout is fixed at compile time; impossible in practice
@@ -88,7 +87,6 @@ func (g *Gateway) registerWebUI(mux *http.ServeMux) {
 		w.Header().Set("Cache-Control", "no-cache") // tiny assets; always fresh after redeploys
 		http.ServeFileFS(w, r, sub, name)
 	})
-	mux.HandleFunc("/v1/webconfig", g.handleWebConfig)
 }
 
 // handleWebConfig exposes the non-secret parameters the browser app needs to talk
